@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INCIDENTES</title>
+    <link rel="stylesheet" href="css/normalize.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cookie&family=Krub:ital@1&display=swap" rel="stylesheet">
+    <link rel="preload" href="css/styles.css" as="style"> <!--preload para que cargue mejor-->
+    <link rel="stylesheet" href="css/styles.css"> <!--importar la hoja de estilo-->
+</head>
+<body>
+
+  <header> <!--secciona cada parte del código-->
+    <h1 class="titulo"> INCIDENTES</h1> 
+</header>
+<main class="contenedor sombra">
+<form class="formulario">
+<fieldset>
+<legend>Información</legend>
+
+<div class="contenedor-campos">
+
+<div class="campo campo-grande">
+<label>Cliente:</label>
+<input type="text" id="cliente">
+</div>
+
+<div class="campo campo-grande">
+<label>Dirección:</label>
+<input type="text" id="direccion">
+</div>
+
+<div class="campo">
+<label>Ampli:</label>
+<input type="text" id="ampli">
+</div>
+
+<div class="campo">
+<label>Segmento:</label>
+<select id="segmento">
+<option>A</option><option>B</option><option>C</option><option>D</option><option>NA</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Placa:</label>
+<input type="text" id="placa">
+</div>
+
+<div class="campo">
+<label>Valor:</label>
+<input type="text" id="valor">
+</div>
+
+<div class="campo">
+<label>FW está:</label>
+<input type="text" id="niveles_estan">
+</div>
+
+<div class="campo">
+<label>FW debe:</label>
+<input type="text" id="niveles_deben">
+</div>
+
+<!-- QAM -->
+<div class="campo">
+<label>QAM:</label>
+<select id="qam" onchange="toggleQAM()">
+<option value="">Seleccione</option>
+<option value="SÍ">SÍ</option>
+<option value="NO">NO</option>
+</select>
+<input type="text" id="qamInput" placeholder="Detalle QAM" style="display:none;">
+</div>
+
+<!-- RV -->
+<div class="campo">
+<label>RV:</label>
+<select id="rv_tipo" onchange="toggleRV()">
+<option value="">Seleccione</option>
+<option value="SÍ">SÍ</option>
+<option value="RMD">RMD</option>
+<option value="COS">COS</option>
+</select>
+</div>
+
+<div class="campo">
+<label>RV está:</label>
+<input type="text" id="rv_esta" style="display:none;">
+</div>
+
+<div class="campo">
+<label>RV debe:</label>
+<input type="text" id="rv_debe" style="display:none;">
+</div>
+
+<div class="campo">
+<label>Técnico:</label>
+<input type="text" id="tecnico">
+</div>
+
+<div class="campo">
+<label>Móvil:</label>
+<select id="movil">
+<option>BRANCO</option>
+<option>LUVITILSE</option>
+<option>SETEO</option>
+<option>TIGO</option>
+<option>QA</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Teléfono:</label>
+<input type="text" id="telefono">
+</div>
+
+</div>
+
+<div class= "alinear-derecha flex">
+<button type="button" class="boton" onclick="generarTicket()">Generar</button>
+<button type="button" class="boton" onclick="limpiarCampos()">Limpiar</button>
+</div>
+
+</fieldset>
+
+<h3>Resumen del Ticket</h3>
+<pre id="ticketOutput"></pre>
+
+<div class="alinear-derecha flex">
+<button type="button" class="boton" onclick="copiarTitulo()">Copiar Título</button>
+<button type="button" class="boton" onclick="copiarTicket()">Copiar Ticket</button>
+</div>
+
+</form>
+
+<script>
+function toggleQAM() {
+  const qam = document.getElementById("qam").value;
+  const qamInput = document.getElementById("qamInput");
+  qamInput.style.display = qam === "SÍ" ? "block" : "none";
+  if (qam !== "SÍ") qamInput.value = "";
+}
+
+function toggleRV() {
+  const rv = document.getElementById("rv_tipo").value;
+  const esta = document.getElementById("rv_esta");
+  const debe = document.getElementById("rv_debe");
+
+  if (rv === "SÍ") {
+    esta.style.display = "block";
+    debe.style.display = "block";
+  } else {
+    esta.style.display = "none";
+    debe.style.display = "none";
+    esta.value = "";
+    debe.value = "";
+  }
+}
+
+function generarTicket() {
+  const cliente = document.getElementById("cliente").value;
+  const direccion = document.getElementById("direccion").value;
+  const ampli = document.getElementById("ampli").value;
+  const segmento = document.getElementById("segmento").value;
+  const placa = document.getElementById("placa").value;
+  const valor = document.getElementById("valor").value;
+  const fwE = document.getElementById("niveles_estan").value;
+  const fwD = document.getElementById("niveles_deben").value;
+  const qam = document.getElementById("qam").value;
+  const qamInput = document.getElementById("qamInput").value;
+  const rv = document.getElementById("rv_tipo").value;
+  const rvE = document.getElementById("rv_esta").value;
+  const rvD = document.getElementById("rv_debe").value;
+  const tecnico = document.getElementById("tecnico").value;
+  const movil = document.getElementById("movil").value;
+  const tel = document.getElementById("telefono").value;
+
+  let titulo = movil === "QA" ? "CR/ /S.Q Niveles" : "CR/ / /T.O Niveles";
+
+  let t = `Título: ${titulo}\n\n`;
+  t += `Cliente: ${cliente}\nDirección: ${direccion}\nAmpli: ${ampli}\n`;
+  t += `Segmento: ${segmento}\nPlaca: ${placa}\nValor: ${valor}\n`;
+  t += `FW está: ${fwE}\nFW debe: ${fwD}\n`;
+
+  if (qam === "SÍ") t += `QAM: SÍ ${qamInput}\n`;
+  if (qam === "NO") t += `QAM: NO\n`;
+
+  if (rv === "SÍ") t += `RV está: ${rvE}\nRV debe: ${rvD}\n`;
+  if (rv === "RMD" || rv === "COS") t += `RV: ${rv}\n`;
+
+  t += `Técnico: ${tecnico}\nMóvil: ${movil}\nTeléfono: ${tel}`;
+
+  document.getElementById("ticketOutput").textContent = t;
+}
+
+function limpiarCampos() {
+  document.querySelectorAll("input, select").forEach(e => e.value = "");
+  document.getElementById("ticketOutput").textContent = "";
+}
+
+function copiarTitulo() {
+  navigator.clipboard.writeText(document.getElementById("ticketOutput").textContent.split("\n")[0]);
+}
+
+function copiarTicket() {
+  navigator.clipboard.writeText(document.getElementById("ticketOutput").textContent);
+}
+</script>
+</main>
+
+
+<footer class="footer">
+  <p>Carolina Rodríguez S.</p>
+</footer>
+
+</body>
+</html>
